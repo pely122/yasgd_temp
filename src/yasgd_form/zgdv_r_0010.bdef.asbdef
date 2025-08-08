@@ -1,0 +1,116 @@
+managed implementation in class zgd_bp_r_0010 unique;
+strict ( 2 );
+with draft;
+
+define behavior for ZGDV_R_0010 //alias <alias_name>
+persistent table zgdt0010
+draft table zgdt0010_d
+lock master
+total etag LastChangedAt
+authorization master ( instance )
+etag master LastChangedAt
+{
+  create ( authorization : global );
+  update;
+  delete;
+
+  field ( readonly : update ) FormId;
+  field ( mandatory : create ) FormId, Cycle;
+
+  association _Menu { create; with draft; }
+  association _Text { create; with draft; }
+
+  draft action Edit;
+  draft action Activate optimized;
+  draft action Discard;
+  draft action Resume;
+  draft determine action Prepare;
+
+  mapping for zgdt0010
+    {
+      CreateBy           = create_by;
+      CreateDate         = create_date;
+      Cycle              = cycle;
+      FormId             = form_id;
+      LastChangedAt      = last_changed_at;
+      LocalLastChangedAt = local_last_changed_at;
+      LocalLastChangedBy = local_last_changed_by;
+    }
+}
+
+define behavior for ZGDV_R_0011 //alias <alias_name>
+persistent table zgdt0011
+draft table zgdt0011_d
+lock dependent by _Form
+authorization dependent by _Form
+etag master LastChangedAt
+{
+  update;
+  delete;
+
+  field ( readonly : update ) ParentMenu, MenuId, MenuSeq;
+  field ( readonly ) FormId;
+  field ( mandatory : create ) MenuName, MenuId, MenuSeq;
+
+  association _Form { with draft; }
+
+  association _ParentMenu
+  {
+    with draft;
+    link action linkParentMenu;
+    unlink action unlinkParentMenu;
+  }
+
+  association _Menu { with draft; }
+
+  instance hierarchy zgdv_h_0011
+  {
+    managed reorder action changeSeq;
+    field ( hierarchy-index ) MenuSeq;
+    ascending association _ParentMenu;
+    descending association _Menu { with cascading delete; }
+  }
+
+  mapping for zgdt0011
+    {
+      CreateBy           = create_by;
+      CreateDate         = create_date;
+      FormId             = form_id;
+      LastChangedAt      = last_changed_at;
+      LocalLastChangedAt = local_last_changed_at;
+      LocalLastChangedBy = local_last_changed_by;
+      MenuId             = menu_id;
+      MenuName           = menu_name;
+      MenuSeq            = menu_seq;
+      ParentMenu         = parent_menu;
+    }
+}
+
+define behavior for ZGDV_R_0012 //alias <alias_name>
+persistent table zgdt0012
+draft table zgdt0012_d
+lock dependent by _Form
+authorization dependent by _Form
+etag master LastChangedAt
+{
+  update;
+  delete;
+
+  field ( readonly ) FormId;
+  field ( readonly : update ) Language;
+  field ( mandatory : create ) Language, Formtext;
+
+  association _Form { with draft; }
+
+  mapping for zgdt0012
+    {
+      CreateBy           = create_by;
+      CreateDate         = create_date;
+      FormId             = formid;
+      LastChangedAt      = last_changed_at;
+      LocalLastChangedAt = local_last_changed_at;
+      LocalLastChangedBy = local_last_changed_by;
+      Formtext           = formtext;
+      Language           = language;
+    }
+}
